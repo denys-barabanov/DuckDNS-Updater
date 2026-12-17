@@ -126,6 +126,30 @@ public sealed class ConfigSaveTests : IDisposable
     }
 
     /// <summary>
+    /// D-6: the substitution covers only lowercase a-f and digits, so uppercase letters of a token
+    /// are written as they are, and the token still comes back unchanged.
+    /// </summary>
+    [Fact]
+    public void SaveThenLoad_UppercaseToken_KeepsUppercaseLettersUnscrambled()
+    {
+        File.WriteAllText(_dir.ConfigPath, string.Empty);
+        var saving = new DDns
+        {
+            Domain = "mydomain",
+            Token = "ABCdef0123",
+            Interval = "5m",
+        };
+        Assert.True(saving.Save());
+
+        string[] savedLines = File.ReadAllLines(_dir.ConfigPath);
+        var loading = new DDns();
+        loading.Load();
+
+        Assert.Contains("Token:ABC31ace7d", savedLines);
+        Assert.Equal("ABCdef0123", loading.Token);
+    }
+
+    /// <summary>
     /// D-1: after a failed write the token stays scrambled in memory.
     /// </summary>
     [Fact]
