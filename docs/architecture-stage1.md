@@ -32,10 +32,23 @@ Accepted risk: a change in form logic caused by the retarget is caught by the ma
 |---|---|---|
 | A-1 | Order of work | Section 1 |
 | A-2 | CI for the 4.8 baseline | `.github/workflows/ci.yml`, one job on `windows-latest`: the application is built with MSBuild (`dotnet build` fails on its `.resx` files), the tests with the .NET 10 SDK (they use C# 14, which the Visual Studio MSBuild on the runner may not support), then `dotnet test --no-build`. A 15-minute job timeout, because a bound request can hang (D-9). The workflow runs on every push to `main` and every pull request. The built application is uploaded as a workflow artifact, not as a release, and only on a manual run (`workflow_dispatch`). Coverage comes after the retarget. |
+| A-3 | Retarget to .NET 10 (step 2) | See below |
+
+### A-3. Retarget to .NET 10
+
+**Decision (2026-12-17).**
+
+1. **Two commits.** First the project becomes SDK-style while still targeting `net48`; then only `TargetFramework` changes to `net10.0-windows`. Each commit has one possible cause of failure. The `baseline-net48` tag is not touched.
+2. **Binary resources.** Some `.resx` files hold binary-serialized images, which the .NET SDK cannot embed as is (MSB3822/MSB3823). The project uses `System.Resources.Extensions` with `GenerateResourceUsePreserializedResources`, the documented way; the `.resx` files and the forms stay unchanged.
+3. **The original code is not edited.** The obsolete `WebClient`/`HttpWebRequest` warning SYSLIB0014 is suppressed in the project until step 6 replaces them. `GenerateAssemblyInfo` is off, so `Properties/AssemblyInfo.cs` stays. Nullable and implicit usings are off: NFR-1 applies to new code.
+4. **`Properties/Settings.settings`** is not used by the code, but its generated class needs `System.Configuration.ConfigurationManager` on .NET 10. The package is added; removing the unused files is a separate clean-up later.
+5. **Tests move to `net10.0-windows`** with the application; the 4.8 run stays at the tag. If a test fails because of the runtime, the default is to keep the old behavior by changing the application. If the change in behavior is accepted on purpose, the test changes in a commit of its own, with a row in the change log of `requirements.md`. A test is never adjusted silently to a new result.
+6. **CI** builds the application and the tests with `dotnet build`; Visual Studio MSBuild is no longer needed. One job on `windows-latest` for now.
+
+After the retarget the manual checklist is run again in a new ".NET 10" column.
 
 ## 3. Open decisions
 
-- Name of the baseline tag. Protected tags cannot be moved or deleted, so choose it once.
 - Interval upper limit (D-2): the WinForms `Timer.Interval` is `int` milliseconds.
 - `verbose=true` and response parsing (FR-13).
 - Tray tooltip for several domains (FR-13).
