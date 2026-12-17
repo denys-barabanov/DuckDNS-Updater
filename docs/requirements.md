@@ -134,6 +134,7 @@ Prior work in other forks:
 2. FR-12: keep the update log on disk? Decide in stage 2.
 3. NFR-7: code signing, including free options for open-source projects. Decide before the first release.
 4. Distribution as packages: a Docker image of the Linux service, packages in GitHub Packages, Linux distribution packages. Look at it in stage 2, together with packaging under NFR-7.
+5. Domain name check: the original sends whatever is typed into the URL (spaces, dots, `#`, non-ASCII); for an invalid name Duck DNS most likely answers only "KO", and the user sees "Failed" without a reason. Check the name in the core library (letters, digits and hyphens, a full `name.duckdns.org` reduced to `name` or rejected, surrounding spaces trimmed) and say what is wrong? Stage 1 keeps the current behavior, pinned by the characterization tests; decide in stage 2 or 3. The exact rules of Duck DNS are to be checked against its documentation.
 
 ## 10. Out of scope for now
 
@@ -148,3 +149,4 @@ Other dynamic DNS providers, localization, winget publishing.
 | 2026-12-17 | Section 9 | Open question on distribution as packages and Docker images | Keep the idea for stage 2 |
 | 2026-12-17 | Section 3 (stage 1) | `InternalsVisibleTo` added to the 4.8 baseline; the tests reference the application project | A project reference tests the real assembly instead of a second compilation of linked source files |
 | 2026-12-17 | Sections 3 and 6 | D-9 added and planned for stage 1 | Found while writing the characterization tests; the binding code is rewritten in stage 1 anyway |
+| 2026-12-17 | Section 9 | Open question on checking the domain name | The characterization tests show that any text is sent as the domain |
