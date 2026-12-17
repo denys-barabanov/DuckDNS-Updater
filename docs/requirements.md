@@ -102,8 +102,9 @@ The Avalonia GUI replaces WinForms.
 | D-7 | Configuration read errors are silently ignored. | code |
 | D-8 | `Local` mode publishes the first address returned for the host name, whichever adapter it belongs to (upstream #12). | code, upstream report |
 | D-9 | A request bound to a local address (`BindIP`) never completes when that address cannot be used for the connection: the address is not on the machine any more (changed by DHCP, adapter or VPN off), or the update host resolves to IPv6 first while the bound address is IPv4. Most likely the bind callback keeps returning the same address on every retry. Because network calls run on the UI thread (D-3), the application freezes. | test 4.8: no result after 200 s for a missing address; the IPv6 case hung the characterization tests |
+| D-10 | At display scaling above 100 % the glyph images on the buttons (title bar ×, -, the settings button, + and - in Settings) keep their pixel size while the buttons grow, so they look tiny. | manual check M-29 on 4.8, 250 % |
 
-D-1 to D-5 and D-9 are fixed in stage 1, each with a test. D-9 goes away with the binding rewrite through `SocketsHttpHandler.ConnectCallback`; its test needs a time limit, because the original code never returns. D-6 and D-7 are fixed in stage 2 together with the new configuration storage. D-8 is deferred, see section 9.
+D-1 to D-5 and D-9 are fixed in stage 1, each with a test. D-9 goes away with the binding rewrite through `SocketsHttpHandler.ConnectCallback`; its test needs a time limit, because the original code never returns. D-6 and D-7 are fixed in stage 2 together with the new configuration storage. D-8 is deferred, see section 9. D-10: whether it is fixed in stage 1 or left to the Avalonia GUI (stage 3) is decided in the architecture; the retarget to .NET 10 changes the DPI handling of WinForms, so it is checked again after the retarget.
 
 D-2: the interval is stored in `DuckDNS.cfg` as text, so the fix does not change the format. The WinForms `Timer.Interval` is also `int` milliseconds, so the fix needs either a scheduler that does not depend on it or an explicit upper limit; decided in the architecture.
 
@@ -150,3 +151,4 @@ Other dynamic DNS providers, localization, winget publishing.
 | 2026-12-17 | Section 3 (stage 1) | `InternalsVisibleTo` added to the 4.8 baseline; the tests reference the application project | A project reference tests the real assembly instead of a second compilation of linked source files |
 | 2026-12-17 | Sections 3 and 6 | D-9 added and planned for stage 1 | Found while writing the characterization tests; the binding code is rewritten in stage 1 anyway |
 | 2026-12-17 | Section 9 | Open question on checking the domain name | The characterization tests show that any text is sent as the domain |
+| 2026-12-17 | Section 6 | D-10 added; stage decided in the architecture | Found in the manual checklist run on the 4.8 baseline (M-29) |
