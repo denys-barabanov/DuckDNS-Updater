@@ -1,0 +1,53 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask a question about installing, configuring or using DuckDNS Updater.
+        Found a bug? Please open an issue instead.
+
+        **Never paste your Duck DNS token** or the contents of `DuckDNS.cfg`. Replace the token with `***`.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do you want to do, and what happens instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The DuckDNS Updater version, or "built from source" with the commit.
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: IP resolution mode
+      description: Select every mode your domains use.
+      multiple: true
+      options:
+        - Single domain
+        - Server
+        - Local
+        - Fixed
+        - Host
+        - WebService
+        - Not sure
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: Messages, screenshots, what you have already tried. Remove the token first.

@@ -1,0 +1,14 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Anything about DuckDNS Updater that is not a question or an idea.
+        For help, use Q&A; for bugs, open an issue.
+
+        **Never paste your Duck DNS token** or the contents of `DuckDNS.cfg`.
+  - type: textarea
+    id: message
+    attributes:
+      label: Message
+    validations:
+      required: true

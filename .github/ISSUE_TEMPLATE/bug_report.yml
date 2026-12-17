@@ -1,0 +1,71 @@
+name: Bug report
+description: Something does not work as expected.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check the open issues first.
+
+        **Never paste your Duck DNS token** or the contents of `DuckDNS.cfg`. Replace the token with `***`.
+        If the problem could expose a token or another secret, do not open a public issue: report it privately under Security.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The DuckDNS Updater version, or "built from source" with the commit.
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: IP resolution mode
+      description: Select every mode your domains use.
+      multiple: true
+      options:
+        - Single domain
+        - Server
+        - Local
+        - Fixed
+        - Host
+        - WebService
+        - Not sure
+  - type: textarea
+    id: messages
+    attributes:
+      label: Error messages and log
+      description: Error notifications, update log entries, screenshots. Remove the token first.
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: Network setup (several adapters, VPN, IPv6), what you have already tried.
