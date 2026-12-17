@@ -6,7 +6,7 @@ namespace DuckDNS.Characterization.Tests.Infrastructure;
 
 /// <summary>
 /// Turns DuckDNS.cfg (v2, "DSON") lines into a form that ignores the order of properties
-/// but keeps the order of list items.
+/// and of the lines inside each list item, but keeps the order of the list items themselves.
 /// </summary>
 /// <remarks>
 /// DSON writes properties in the order <c>Type.GetProperties()</c> returns them. On .NET Framework

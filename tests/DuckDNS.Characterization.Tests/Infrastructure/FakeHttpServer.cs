@@ -16,8 +16,9 @@ namespace DuckDNS.Characterization.Tests.Infrastructure;
 /// </summary>
 /// <remarks>
 /// A raw socket server is used instead of HttpListener: HttpListener without administrator
-/// rights accepts only the host name "localhost", which resolves to ::1 first, and a request
-/// bound to an IPv4 address (DDnsDomain.BindIP) cannot reach an IPv6 endpoint.
+/// rights accepts only the host name "localhost", which resolves to ::1 first. A request bound to
+/// an IPv4 address (DDnsDomain.BindIP) to such a host never completed in the tests, most likely
+/// because the original code keeps offering the IPv4 address for the IPv6 endpoint.
 /// </remarks>
 internal sealed class FakeHttpServer : IDisposable
 {
