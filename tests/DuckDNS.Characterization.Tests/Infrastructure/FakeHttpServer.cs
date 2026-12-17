@@ -11,21 +11,21 @@ namespace DuckDNS.Characterization.Tests.Infrastructure;
 
 /// <summary>
 /// A minimal HTTP/1.1 server on 127.0.0.1 that stands in for Duck DNS and for IP web services.
-/// It records every request and answers with the body configured for its path,
-/// or with 404 when no body is configured. Each connection carries one request.
+/// It records every request and answers with the response configured for its path (a body,
+/// another status or a redirect), or with 404 when nothing is configured. Each connection carries one request.
 /// </summary>
 /// <remarks>
 /// A raw socket server is used instead of HttpListener: HttpListener without administrator
 /// rights accepts only the host name "localhost", which resolves to ::1 first. A request bound to
-/// an IPv4 address (DDnsDomain.BindIP) to such a host never completed in the tests, most likely
-/// because the original code keeps offering the IPv4 address for the IPv6 endpoint.
+/// an IPv4 address (DDnsDomain.BindIP) to such a host never completed in the tests (D-9),
+/// most likely because the original code keeps offering the IPv4 address for the IPv6 endpoint.
 /// </remarks>
 internal sealed class FakeHttpServer : IDisposable
 {
     #region Fields
 
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
-    private readonly ConcurrentDictionary<string, string> _responses = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, CannedResponse> _responses = new(StringComparer.Ordinal);
     private readonly ConcurrentQueue<RecordedRequest> _requests = new();
 
     #endregion Fields
@@ -54,7 +54,7 @@ internal sealed class FakeHttpServer : IDisposable
     /// </summary>
     public string UpdateUrlTemplate => BaseUrl + "update?domains=<DOM>&token=<TKN>&ip=<IP4>&ipv6=<IP6>";
 
-    public IReadOnlyList<RecordedRequest> Requests => _requests.ToArray();
+    public IReadOnlyList<RecordedRequest> Requests => [.. _requests];
 
     #endregion Properties
 
@@ -62,7 +62,24 @@ internal sealed class FakeHttpServer : IDisposable
 
     public void Respond(string path, string body)
     {
-        _responses[path] = body;
+        _responses[path] = new CannedResponse("200 OK", body, null);
+    }
+
+    /// <summary>
+    /// Answers the path with the given status line, for example "500 Internal Server Error", and body.
+    /// </summary>
+    public void RespondWithStatus(string path, string status, string body)
+    {
+        _responses[path] = new CannedResponse(status, body, null);
+    }
+
+    /// <summary>
+    /// Answers the path with "302 Found" and a Location header pointing at the given path of this server.
+    /// </summary>
+    public void Redirect(string path, string targetPath)
+    {
+        string location = BaseUrl + targetPath.TrimStart('/');
+        _responses[path] = new CannedResponse("302 Found", string.Empty, location);
     }
 
     public void Dispose()
@@ -120,10 +137,13 @@ internal sealed class FakeHttpServer : IDisposable
 
             int queryStart = rawUrl.IndexOf('?');
             string path = queryStart < 0 ? rawUrl : rawUrl.Substring(0, queryStart);
-            byte[] body = _responses.TryGetValue(path, out string text) ? Encoding.ASCII.GetBytes(text) : [];
-            string status = text != null ? "200 OK" : "404 Not Found";
+            if (!_responses.TryGetValue(path, out CannedResponse response))
+                response = new CannedResponse("404 Not Found", string.Empty, null);
+            byte[] body = Encoding.ASCII.GetBytes(response.Body);
+            string location = response.Location != null ? "Location: " + response.Location + "\r\n" : string.Empty;
             string head =
-                "HTTP/1.1 " + status + "\r\n" +
+                "HTTP/1.1 " + response.Status + "\r\n" +
+                location +
                 "Content-Type: text/plain\r\n" +
                 "Content-Length: " + body.Length + "\r\n" +
                 "Connection: close\r\n\r\n";
@@ -134,20 +154,4 @@ internal sealed class FakeHttpServer : IDisposable
     }
 
     #endregion Methods
-}
-
-internal sealed class RecordedRequest
-{
-    public RecordedRequest(string rawUrl, IPAddress remoteAddress)
-    {
-        RawUrl = rawUrl;
-        RemoteAddress = remoteAddress;
-    }
-
-    /// <summary>
-    /// Path and query exactly as sent by the client.
-    /// </summary>
-    public string RawUrl { get; }
-
-    public IPAddress RemoteAddress { get; }
 }
