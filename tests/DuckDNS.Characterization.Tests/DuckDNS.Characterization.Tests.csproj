@@ -8,10 +8,8 @@
     <RootNamespace>DuckDNS.Characterization.Tests</RootNamespace>
   </PropertyGroup>
 
-  <!-- The application code under test is compiled from its original source,
-       so the characterization tests need no change to the application. -->
   <ItemGroup>
-    <Compile Include="..\..\src\DuckDNS\DDns.cs" Link="Linked\DDns.cs" />
+    <ProjectReference Include="..\..\src\DuckDNS\DuckDNS.csproj" />
   </ItemGroup>
 
   <ItemGroup>

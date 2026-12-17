@@ -32,7 +32,7 @@ The same WinForms application on .NET 10.
 
 Approach: pin the current behavior with tests first, then change the code.
 
-- Characterization tests are written against the .NET Framework 4.8 baseline, without changing the application code. They record what the application does now, including its defects.
+- Characterization tests are written against the .NET Framework 4.8 baseline. The only change to the application is an `InternalsVisibleTo` attribute, so the tests can reference the application project; the behavior does not change. The tests record what the application does now, including its defects.
 - The same tests must pass after the retarget to .NET 10. This is the proof that the retarget changed no behavior.
 - Logic that cannot be reached from a test (it lives inside a form) is first moved out by a mechanical refactoring with no change in behavior, and only then tested.
 - A defect fix changes the test that pinned the defect in the same commit, so the diff shows the intended change in behavior.
@@ -145,3 +145,4 @@ Other dynamic DNS providers, localization, winget publishing.
 | 2026-12-17 | FR-12 to FR-14, NFR-4 to NFR-7, section 6 | Proposed items accepted, with stages assigned | Review of the draft |
 | 2026-12-17 | Section 2 (Framework), section 3 (stage 1) | Characterization tests on the .NET Framework 4.8 baseline before the retarget | Only tests that pass on both frameworks show that the retarget itself changed no behavior |
 | 2026-12-17 | Section 9 | Open question on distribution as packages and Docker images | Keep the idea for stage 2 |
+| 2026-12-17 | Section 3 (stage 1) | `InternalsVisibleTo` added to the 4.8 baseline; the tests reference the application project | A project reference tests the real assembly instead of a second compilation of linked source files |
