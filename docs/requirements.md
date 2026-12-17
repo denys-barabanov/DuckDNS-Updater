@@ -132,6 +132,7 @@ Prior work in other forks:
 1. `Local` mode (D-8): keep "first address" or let the user select a network interface? Stage 1 keeps the current behavior; decide before changing it.
 2. FR-12: keep the update log on disk? Decide in stage 2.
 3. NFR-7: code signing, including free options for open-source projects. Decide before the first release.
+4. Distribution as packages: a Docker image of the Linux service, packages in GitHub Packages, Linux distribution packages. Look at it in stage 2, together with packaging under NFR-7.
 
 ## 10. Out of scope for now
 
@@ -143,3 +144,4 @@ Other dynamic DNS providers, localization, winget publishing.
 |---|---|---|---|
 | 2026-12-17 | FR-12 to FR-14, NFR-4 to NFR-7, section 6 | Proposed items accepted, with stages assigned | Review of the draft |
 | 2026-12-17 | Section 2 (Framework), section 3 (stage 1) | Characterization tests on the .NET Framework 4.8 baseline before the retarget | Only tests that pass on both frameworks show that the retarget itself changed no behavior |
+| 2026-12-17 | Section 9 | Open question on distribution as packages and Docker images | Keep the idea for stage 2 |
