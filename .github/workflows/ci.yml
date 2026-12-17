@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline-net48:
+    name: Baseline (.NET Framework 4.8)
+    runs-on: windows-latest
+    # D-9: a bound request can hang forever; stop the job instead of waiting for the 6-hour limit.
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - uses: microsoft/setup-msbuild@v2
+
+      # The original project is not SDK-style; `dotnet build` fails on its .resx files (MSB3823).
+      - name: Build the application with MSBuild
+        run: msbuild src/DuckDNS/DuckDNS.csproj -p:Configuration=Release -nologo -v:minimal
+
+      # The tests use C# 14, which needs the .NET 10 SDK compiler; the application is already built.
+      - name: Build the characterization tests
+        run: dotnet build tests/DuckDNS.Characterization.Tests/DuckDNS.Characterization.Tests.csproj -c Release -p:BuildProjectReferences=false -nologo -v:minimal
+
+      - name: Run the characterization tests
+        run: dotnet test --project tests/DuckDNS.Characterization.Tests/DuckDNS.Characterization.Tests.csproj -c Release --no-build
+
+      - name: Upload the application
+        uses: actions/upload-artifact@v4
+        with:
+          name: DuckDNS-net48-baseline
+          path: src/DuckDNS/bin/Release/
+          if-no-files-found: error

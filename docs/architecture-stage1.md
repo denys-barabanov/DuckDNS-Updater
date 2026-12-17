@@ -31,10 +31,10 @@ Accepted risk: a change in form logic caused by the retarget is caught by the ma
 | # | Topic | Decision |
 |---|---|---|
 | A-1 | Order of work | Section 1 |
+| A-2 | CI for the 4.8 baseline | `.github/workflows/ci.yml`, one job on `windows-latest`: the application is built with MSBuild (`dotnet build` fails on its `.resx` files), the tests with the .NET 10 SDK (they use C# 14, which the Visual Studio MSBuild on the runner may not support), then `dotnet test --no-build`. A 15-minute job timeout, because a bound request can hang (D-9). The built application is uploaded as a workflow artifact, not as a release. Coverage comes after the retarget. |
 
 ## 3. Open decisions
 
-- CI for the 4.8 baseline: build with MSBuild (`dotnet build` fails on the `.resx` files), then `dotnet test --no-build`; a job timeout because of D-9. Coverage after the retarget.
 - Name of the baseline tag. Protected tags cannot be moved or deleted, so choose it once.
 - Interval upper limit (D-2): the WinForms `Timer.Interval` is `int` milliseconds.
 - `verbose=true` and response parsing (FR-13).
