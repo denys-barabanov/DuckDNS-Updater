@@ -114,6 +114,7 @@ D-2: the interval is stored in `DuckDNS.cfg` as text, so the fix does not change
 - `WebClient` and `HttpWebRequest` are obsolete (SYSLIB0014). `ServicePoint.BindIPEndPointDelegate` still works on .NET 10 (tested on Linux, loopback). With `HttpClient`, binding has to be implemented through `SocketsHttpHandler.ConnectCallback`.
 - Duck DNS detects only IPv4 automatically; IPv6 must be sent explicitly. Sending `ipv6` turns off IPv4 detection, so updating both needs an explicit IPv4 or two requests.
 - With `verbose=true`, Duck DNS returns the current addresses and `UPDATED` or `NOCHANGE`.
+- `Dns.GetHostEntry` given an IP address string makes a reverse DNS lookup (tested on 4.8). So `Host` mode with an address such as `fe80::1` fails with "No such host is known" when there is no reverse record, and the result depends on the network's DNS. For the same reason the "IP resolution failed" branch of `DDns.Update` has no characterization test: it needs a lookup whose result a test cannot control. Check the behavior on .NET 10 after the retarget; once name resolution is a dependency of the core library, the branch can be tested with a fake.
 
 ## 8. Upstream issues
 
