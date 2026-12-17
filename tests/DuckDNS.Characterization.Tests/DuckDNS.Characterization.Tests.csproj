@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>14</LangVersion>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DuckDNS.Characterization.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The application code under test is compiled from its original source,
+       so the characterization tests need no change to the application. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\DuckDNS\DDns.cs" Link="Linked\DDns.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+</Project>

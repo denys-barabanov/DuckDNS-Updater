@@ -1,12 +1,16 @@
 <Solution>
+  <Project Path="src/DuckDNS/DuckDNS.csproj" Id="4b9c98f6-af30-4280-873d-b45c7a7b89eb" DefaultStartup="true" />
   <Folder Name="/Solution Items/">
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
+    <File Path="global.json" />
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
   <Folder Name="/Solution Items/docs/">
     <File Path="docs/requirements.md" />
   </Folder>
-  <Project Path="src/DuckDNS/DuckDNS.csproj" Id="4b9c98f6-af30-4280-873d-b45c7a7b89eb" />
+  <Folder Name="/tests/">
+    <Project Path="tests/DuckDNS.Characterization.Tests/DuckDNS.Characterization.Tests.csproj" />
+  </Folder>
 </Solution>
