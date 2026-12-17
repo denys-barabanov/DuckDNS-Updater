@@ -31,7 +31,7 @@ Accepted risk: a change in form logic caused by the retarget is caught by the ma
 | # | Topic | Decision |
 |---|---|---|
 | A-1 | Order of work | Section 1 |
-| A-2 | CI for the 4.8 baseline | `.github/workflows/ci.yml`, one job on `windows-latest`: the application is built with MSBuild (`dotnet build` fails on its `.resx` files), the tests with the .NET 10 SDK (they use C# 14, which the Visual Studio MSBuild on the runner may not support), then `dotnet test --no-build`. A 15-minute job timeout, because a bound request can hang (D-9). The built application is uploaded as a workflow artifact, not as a release. Coverage comes after the retarget. |
+| A-2 | CI for the 4.8 baseline | `.github/workflows/ci.yml`, one job on `windows-latest`: the application is built with MSBuild (`dotnet build` fails on its `.resx` files), the tests with the .NET 10 SDK (they use C# 14, which the Visual Studio MSBuild on the runner may not support), then `dotnet test --no-build`. A 15-minute job timeout, because a bound request can hang (D-9). The workflow runs on every push to `main` and every pull request. The built application is uploaded as a workflow artifact, not as a release, and only on a manual run (`workflow_dispatch`). Coverage comes after the retarget. |
 
 ## 3. Open decisions
 
