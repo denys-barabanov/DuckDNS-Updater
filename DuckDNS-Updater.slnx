@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Solution Items/docs/">
+    <File Path="docs/requirements.md" />
+  </Folder>
+  <Project Path="DuckDNS/DuckDNS.csproj" Id="4b9c98f6-af30-4280-873d-b45c7a7b89eb" />
+</Solution>
