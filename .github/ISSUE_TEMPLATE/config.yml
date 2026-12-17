@@ -6,6 +6,3 @@ contact_links:
   - name: Idea or feature request
     url: https://github.com/denys-barabanov/DuckDNS-Updater/discussions/new?category=ideas
     about: Suggest a feature or a change.
-  - name: Security problem
-    url: https://github.com/denys-barabanov/DuckDNS-Updater/security/advisories/new
-    about: Report a vulnerability privately, for example one that could expose a token.
