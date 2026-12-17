@@ -1,9 +1,22 @@
-# DuckDNS Windows Client by XWolfOverride
-A simple DuckDNS updater for Windows in C#
+# DuckDNS Updater
 
-This updater tries to be easy to use and ready for advanced users.
+A simple [Duck DNS](https://www.duckdns.org) updater for Windows in C#, easy to use and ready for advanced users.
 
-Download on the [Releases page](https://github.com/XWolfOverride/DuckDNS/releases).
+This project continues [XWolfOverride/DuckDNS](https://github.com/XWolfOverride/DuckDNS), last updated in 2021.
+It is a standalone repository rather than a fork because it will move to a new GUI and new platforms, so the changes are not meant to be merged back.
+The full original commit history is kept. It is not affiliated with Duck DNS.
+
+## Status
+
+Work in progress, no releases yet. The code is currently the original application retargeted to .NET Framework 4.8 (tag `baseline`), so the guide below still applies.
+
+| Stage | Goal | State |
+|---|---|---|
+| 1 | The same WinForms application on .NET 10, with the update logic in a tested core library | Planned |
+| 2 | Console application and service for Windows and Linux | Planned |
+| 3 | Cross-platform GUI with Avalonia | Planned |
+
+macOS support is planned as experimental.
 
 ## Easy mode
 | ![](res/cap/21-main.png) |
@@ -106,3 +119,7 @@ Use the drop down on the Bind to IP field to select the desired IP, whis IP can 
 when using server resolution the external IP of this NIC will be used instead.
 
 Selecting "any" the binding logics will not be executed for the specific domain and the update call can be routed for any of the available internet connections.
+
+## License
+
+[MIT](LICENSE). Original work by XWolfOverride, 2015.
