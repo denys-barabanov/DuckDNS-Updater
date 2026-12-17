@@ -8,7 +8,9 @@ The full original commit history is kept. It is not affiliated with Duck DNS.
 
 ## Status
 
-Work in progress, no releases yet. The code is currently the original application retargeted to .NET Framework 4.8 (tag `baseline`), so the guide below still applies.
+Work in progress, no releases yet. The code is currently the original application retargeted to .NET Framework 4.8, so the guide below still applies.
+
+Tags mark the points to compare against: `modernization-start` is the last commit of the original project (the same commit as its tag `2.2b`), and `baseline-net48` is the original application on .NET Framework 4.8 with characterization tests, frozen and not developed further.
 
 | Stage | Goal | State |
 |---|---|---|
