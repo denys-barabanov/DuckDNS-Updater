@@ -41,7 +41,7 @@ Approach: pin the current behavior with tests first, then change the code.
 - SDK-style project.
 - Update logic, configuration and interval parsing extracted from the forms into a core library without UI dependencies.
 - Core library covered by unit tests; no real network calls in tests.
-- Defects D-1 to D-5 fixed, each with a test.
+- Defects D-1 to D-5 and D-9 fixed, each with a test.
 - CI builds and tests every push (NFR-6).
 - The UI and the `DuckDNS.cfg` format stay as they are. The only UI change is the tray tooltip (FR-13).
 - The result is tagged.
@@ -89,7 +89,7 @@ The Avalonia GUI replaces WinForms.
 
 ## 6. Known defects in the original code
 
-"Code" means found by reading the code; "test" means reproduced on .NET 10.
+"Code" means found by reading the code; "test" means reproduced on .NET 10; "test 4.8" means reproduced on the .NET Framework 4.8 baseline.
 
 | # | Defect | Evidence |
 |---|---|---|
@@ -101,8 +101,9 @@ The Avalonia GUI replaces WinForms.
 | D-6 | The token "encryption" is a character substitution, not protection. | code |
 | D-7 | Configuration read errors are silently ignored. | code |
 | D-8 | `Local` mode publishes the first address returned for the host name, whichever adapter it belongs to (upstream #12). | code, upstream report |
+| D-9 | A request bound to a local address (`BindIP`) never completes when that address cannot be used for the connection: the address is not on the machine any more (changed by DHCP, adapter or VPN off), or the update host resolves to IPv6 first while the bound address is IPv4. Most likely the bind callback keeps returning the same address on every retry. Because network calls run on the UI thread (D-3), the application freezes. | test 4.8: no result after 200 s for a missing address; the IPv6 case hung the characterization tests |
 
-D-1 to D-5 are fixed in stage 1, each with a test. D-6 and D-7 are fixed in stage 2 together with the new configuration storage. D-8 is deferred, see section 9.
+D-1 to D-5 and D-9 are fixed in stage 1, each with a test. D-9 goes away with the binding rewrite through `SocketsHttpHandler.ConnectCallback`; its test needs a time limit, because the original code never returns. D-6 and D-7 are fixed in stage 2 together with the new configuration storage. D-8 is deferred, see section 9.
 
 D-2: the interval is stored in `DuckDNS.cfg` as text, so the fix does not change the format. The WinForms `Timer.Interval` is also `int` milliseconds, so the fix needs either a scheduler that does not depend on it or an explicit upper limit; decided in the architecture.
 
@@ -146,3 +147,4 @@ Other dynamic DNS providers, localization, winget publishing.
 | 2026-12-17 | Section 2 (Framework), section 3 (stage 1) | Characterization tests on the .NET Framework 4.8 baseline before the retarget | Only tests that pass on both frameworks show that the retarget itself changed no behavior |
 | 2026-12-17 | Section 9 | Open question on distribution as packages and Docker images | Keep the idea for stage 2 |
 | 2026-12-17 | Section 3 (stage 1) | `InternalsVisibleTo` added to the 4.8 baseline; the tests reference the application project | A project reference tests the real assembly instead of a second compilation of linked source files |
+| 2026-12-17 | Sections 3 and 6 | D-9 added and planned for stage 1 | Found while writing the characterization tests; the binding code is rewritten in stage 1 anyway |
