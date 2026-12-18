@@ -196,7 +196,8 @@ namespace DuckDNS
         private void installStartupShortcutToolStripMenuItem_Click(object sender, EventArgs e)
         {
             string linkPath = Windows.GetStartupPath() + Path.DirectorySeparatorChar + "DuckDNS.lnk";
-            WShellLink.CreateLink(linkPath, "Duck DNS Updater", Assembly.GetExecutingAssembly().Location);
+            // On .NET the assembly is DuckDNS.dll; the shortcut must point at the DuckDNS.exe launcher.
+            WShellLink.CreateLink(linkPath, "Duck DNS Updater", Environment.ProcessPath);
         }
 
         private void Form1_FormClosed(object sender, FormClosedEventArgs e)
