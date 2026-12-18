@@ -8,13 +8,15 @@ The full original commit history is kept. It is not affiliated with Duck DNS.
 
 ## Status
 
-Work in progress, no releases yet. The code is currently the original application retargeted to .NET Framework 4.8, so the guide below still applies.
+Work in progress, no releases yet. The code is currently the original application retargeted to .NET 10, with no change in behavior, so the guide below still applies.
+
+Characterization tests pin the behavior of the original before it changes. The [test coverage report](https://denys-barabanov.github.io/DuckDNS-Updater/coverage/) of the last green build of `main` is on the [project page](https://denys-barabanov.github.io/DuckDNS-Updater/).
 
 Tags mark the points to compare against: `modernization-start` is the last commit of the original project (the same commit as its tag `2.2b`), and `baseline-net48` is the original application on .NET Framework 4.8 with characterization tests, frozen and not developed further.
 
 | Stage | Goal | State |
 |---|---|---|
-| 1 | The same WinForms application on .NET 10, with the update logic in a tested core library | Planned |
+| 1 | The same WinForms application on .NET 10, with the update logic in a tested core library | In progress |
 | 2 | Console application and service for Windows and Linux | Planned |
 | 3 | Cross-platform GUI with Avalonia | Planned |
 

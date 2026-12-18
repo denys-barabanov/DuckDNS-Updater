@@ -59,9 +59,10 @@ jobs:
           path: src/DuckDNS/bin/Release/net10.0-windows/
           if-no-files-found: error
 
-  # The HTML coverage report of the last green push to main, on GitHub Pages (architecture A-4).
-  publish-coverage:
-    name: Publish the coverage report
+  # The project page (pages/) with the coverage report of the last green push to main
+  # under /coverage/, on GitHub Pages (architecture A-4).
+  publish-pages:
+    name: Publish the project page
     needs: build-windows
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -78,14 +79,18 @@ jobs:
       cancel-in-progress: false
 
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: pages
+
       - uses: actions/download-artifact@v8
         with:
           name: coverage-report
-          path: coverage-report
+          path: pages/coverage
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: coverage-report
+          path: pages
 
       - id: deploy
         uses: actions/deploy-pages@v5
