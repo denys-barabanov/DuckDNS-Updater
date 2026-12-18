@@ -6,12 +6,23 @@ The "Expected" column describes the original application (the .NET Framework 4.8
 
 ## How to run
 
-1. Build the application and copy the output (`DuckDNS.exe`, `DuckDNS.exe.config`) into an empty folder. Without `DuckDNS.cfg` in the current folder the application keeps its configuration next to the executable, so an empty folder means a clean start.
+1. Build the application and copy the output into an empty folder: on .NET Framework 4.8 `DuckDNS.exe` and `DuckDNS.exe.config`; on .NET 10 the whole `bin/<configuration>/net10.0-windows` folder (`DuckDNS.exe`, `DuckDNS.dll`, `DuckDNS.runtimeconfig.json`, `DuckDNS.deps.json` and the rest). Without `DuckDNS.cfg` in the current folder the application keeps its configuration next to the executable, so an empty folder means a clean start.
 2. Use a Duck DNS test domain. The token is typed into the application only; it never goes into this repository, an issue or a screenshot.
 3. Go through the checks in order; some of them build on the state left by earlier ones.
 4. Record the result in the table at the end: `pass`, `fail` with a short note, or `skip` with the reason.
 
 Run the whole list on the 4.8 baseline once, then after each step that touches the application: the SDK-style project, the retarget to .NET 10, the extraction of logic from the forms, and the stage 1 tag.
+
+### What to watch on .NET 10
+
+The characterization tests passed unchanged after the retarget, so these are the places where the forms may still behave differently:
+
+- **M-12:** `FAbout` calls `Process.Start` with a URL. On .NET `UseShellExecute` is `false` by default, so the link is expected to fail with an exception instead of opening the browser.
+- **M-29 and D-10:** WinForms on .NET handles DPI differently from .NET Framework, even with the same System-aware mode. Compare the glyphs and the Settings list with the 4.8 note.
+- **About dialog (M-12) and every form:** images in the `.resx` files are now read through `System.Resources.Extensions`. A form that fails to open points here.
+- **M-13:** the startup shortcut is created through COM interop (`ShellLink.cs`) and points at `Assembly.Location`, which is now `DuckDNS.dll`, not `DuckDNS.exe`. Check where the shortcut points and that it starts the application.
+- **M-05:** the text of the `WebException` may differ; it must still not contain the token.
+- **M-08:** the exception dialog and the event log entry may differ in wording.
 
 ## Main window and tray
 
@@ -66,32 +77,32 @@ Run the whole list on the 4.8 baseline once, then after each step that touches t
 
 | ID | 4.8 baseline | SDK-style | .NET 10 | Logic extracted | Stage 1 tag |
 |---|---|---|---|---|---|
-| M-01 | pass | | | | |
-| M-02 | pass | | | | |
-| M-03 | pass | | | | |
-| M-04 | pass | | | | |
-| M-05 | pass | | | | |
-| M-06 | pass | | | | |
-| M-07 | pass | | | | |
-| M-08 | pass | | | | |
-| M-09 | pass | | | | |
-| M-10 | pass | | | | |
-| M-11 | pass | | | | |
-| M-12 | pass | | | | |
-| M-13 | pass | | | | |
-| M-14 | pass | | | | |
-| M-15 | pass | | | | |
-| M-16 | pass | | | | |
-| M-17 | pass | | | | |
-| M-18 | pass | | | | |
-| M-19 | pass | | | | |
-| M-20 | pass | | | | |
-| M-21 | pass | | | | |
-| M-22 | pass | | | | |
-| M-23 | pass | | | | |
-| M-24 | pass | | | | |
-| M-25 | pass | | | | |
-| M-26 | pass | | | | |
-| M-27 | pass | | | | |
-| M-28 | pass | | | | |
-| M-29 | pass at 250 % on another laptop; button glyphs (title bar ×, -, settings, Settings + and -) stay small; long values are truncated with an ellipsis in the Settings list | | | | |
+| M-01 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-02 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-03 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-04 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-05 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-06 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-07 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-08 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-09 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-10 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-11 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-12 | pass | skip: not run; the .NET 10 run covers it | fail: an exception dialog instead of the browser; pass after the fix (`UseShellExecute`) | | |
+| M-13 | pass | skip: not run; the .NET 10 run covers it | fail: the shortcut pointed at DuckDNS.dll and did not start the application; pass after the fix (`Environment.ProcessPath`) | | |
+| M-14 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-15 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-16 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-17 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-18 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-19 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-20 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-21 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-22 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-23 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-24 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-25 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-26 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-27 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-28 | pass | skip: not run; the .NET 10 run covers it | pass | | |
+| M-29 | pass at 250 % on another laptop; button glyphs (title bar ×, -, settings, Settings + and -) stay small; long values are truncated with an ellipsis in the Settings list | skip: not run; the .NET 10 run covers it | pass; as on 4.8, button glyphs stay small and long values are truncated in the Settings list (D-10) | | |
