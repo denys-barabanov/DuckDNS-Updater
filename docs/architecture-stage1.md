@@ -33,6 +33,7 @@ Accepted risk: a change in form logic caused by the retarget is caught by the ma
 | A-1 | Order of work | Section 1 |
 | A-2 | CI for the 4.8 baseline | `.github/workflows/ci.yml`, one job on `windows-latest`: the application is built with MSBuild (`dotnet build` fails on its `.resx` files), the tests with the .NET 10 SDK (they use C# 14, which the Visual Studio MSBuild on the runner may not support), then `dotnet test --no-build`. A 15-minute job timeout, because a bound request can hang (D-9). The workflow runs on every push to `main` and every pull request. The built application is uploaded as a workflow artifact, not as a release, and only on a manual run (`workflow_dispatch`). Coverage comes after the retarget. |
 | A-3 | Retarget to .NET 10 (step 2) | See below |
+| A-4 | Test coverage in CI | See below |
 
 ### A-3. Retarget to .NET 10
 
@@ -47,6 +48,17 @@ Accepted risk: a change in form logic caused by the retarget is caught by the ma
 
 After the retarget the manual checklist is run again in a new ".NET 10" column.
 
+### A-4. Test coverage in CI
+
+**Decision (2026-12-17).**
+
+1. **Collector: `Microsoft.Testing.Extensions.CodeCoverage`.** The tests run on Microsoft.Testing.Platform (`global.json`), where the VSTest-based `coverlet.collector` does not work. Microsoft's extension uses the same engine as `dotnet-coverage`, which measured the 4.8 baseline, so the numbers stay comparable. Output: Cobertura XML.
+2. **Report: ReportGenerator**, pinned as a local dotnet tool (`dotnet-tools.json`), so CI and a local run use the same version and no third-party action is needed. The summary goes to the job summary of the run; the HTML report is a workflow artifact kept 14 days.
+3. **What is counted:** the application assembly only, without the generated `*.Designer.cs` files. The forms stay in the number at 0 %, by design: the manual checklist covers them.
+4. **No threshold and no external service.** Characterization tests make the number grow unevenly, and a gate would only invite tests written for the number. Codecov or Coveralls with a badge can come later.
+
+First result on .NET 10: `DDns` 96.9 %, `DSON` 82.5 %, the assembly 34.2 % of lines. The 4.8 baseline measured 97.7 % and 77.5 %; the difference comes from the compiler and the runtime, not from the tests, which did not change.
+
 ## 3. Open decisions
 
 - Interval upper limit (D-2): the WinForms `Timer.Interval` is `int` milliseconds.
@@ -54,4 +66,4 @@ After the retarget the manual checklist is run again in a new ".NET 10" column.
 - Tray tooltip for several domains (FR-13).
 - Request timeout and the D-9 fix.
 - D-10: fix in stage 1 or leave it to the Avalonia GUI; recheck after the retarget.
-- CI after the retarget: `dotnet test` on Windows and Linux, coverlet with ReportGenerator, Dependabot, CodeQL.
+- CI after the retarget: tests on Linux once the core is extracted (the WinForms project builds only on Windows), Dependabot, CodeQL. Coverage: A-4.

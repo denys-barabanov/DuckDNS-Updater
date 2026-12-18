@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # DuckDNS Updater: configuration with the Duck DNS token
 DuckDNS.cfg
+
+# DuckDNS Updater: coverage report built by CI and locally
+coverage-report/
