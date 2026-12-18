@@ -26,7 +26,8 @@ namespace DuckDNS
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://github.com/XWolfOverride/DuckDNS");
+            // .NET starts a URL only through the shell; .NET Framework did it by default.
+            Process.Start(new ProcessStartInfo("https://github.com/XWolfOverride/DuckDNS") { UseShellExecute = true });
         }
 
         private void button1_Click(object sender, EventArgs e)
