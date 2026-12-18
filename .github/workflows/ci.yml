@@ -39,7 +39,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           dotnet tool restore
-          dotnet reportgenerator -reports:TestResults/coverage.cobertura.xml -targetdir:coverage-report -reporttypes:"Html;MarkdownSummaryGithub" -assemblyfilters:+DuckDNS -filefilters:-*.Designer.cs
+          $title = "DuckDNS Updater coverage, commit $($env:GITHUB_SHA.Substring(0, 7))"
+          dotnet reportgenerator -reports:TestResults/coverage.cobertura.xml -targetdir:coverage-report -reporttypes:"Html;MarkdownSummaryGithub" -assemblyfilters:+DuckDNS -filefilters:-*.Designer.cs "-title:$title"
           Get-Content coverage-report/SummaryGithub.md | Add-Content $env:GITHUB_STEP_SUMMARY
 
       - name: Upload the coverage report
@@ -57,3 +58,34 @@ jobs:
           name: DuckDNS-net10
           path: src/DuckDNS/bin/Release/net10.0-windows/
           if-no-files-found: error
+
+  # The HTML coverage report of the last green push to main, on GitHub Pages (architecture A-4).
+  publish-coverage:
+    name: Publish the coverage report
+    needs: build-windows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # A newer deployment waits for the running one instead of cancelling it.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage-report
+          path: coverage-report
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: coverage-report
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
